@@ -16,6 +16,7 @@ tools/fetch.py          downloads and normalises the data (run by the workflow)
 tools/hkgeo.py          loaders for analysis: to_hk80, load_dem, dem_at, load_vector
 tools/rf.py             LoRa link model: free space + ITU-R P.526 Bullington diffraction
 tools/dsm.py            surface model: DTM + LandsD building tops, for building-aware links
+tools/camcal.py         calibrates photos/video frames against the rendered skyline: pixel -> bearing
 tools/inspect_arcgis.py describes ArcGIS REST services listed in config/inspect.yml into meta/
 analyses/               one script per planning question; outputs go to out/
 meta/                   service descriptions written by the inspect-service workflow
@@ -60,11 +61,15 @@ attach it to a release of this repo tagged `src`, and set the DTM url in
 1. Copy the registry from the claude.ai Project (`registry/nodes.geojson`) to `out/nodes.geojson`.
 2. Run the analysis for the question at hand, in this order when rebuilding everything:
    `python analyses/home_relays.py --registry out/nodes.geojson` (terrain-only candidate search around home),
-   `python analyses/relay_sets.py <site> <site> ...` (sites to carry forward; terrain-only union coverage),
+   `python analyses/relay_sets.py <site> <site> ...` (sites to carry forward; terrain-only union coverage; the map uses
+   "Grassy Hill" "Kowloon Peak" "Needle Hill" "Tate's Cairn" "Ma On Shan" "Golden Hill" "Tai Mo Shan" "Lion Rock" "Buffalo Hill" "Kau To Shan"),
    `python analyses/building_check.py --registry out/nodes.geojson` (building-aware links, real rooftop targets),
    `python analyses/shortlist_links.py out/home_relays/candidates.geojson <site> ...` (quick pairwise terrain links),
    `python analyses/spots.py` then `python analyses/export_spots.py` (spots of interest -> KMZ / GeoJSON),
-   `python analyses/balcony_skyline.py` (predicted view from the balcony, for photo checks).
+   `python analyses/balcony_skyline.py` (predicted view from the balcony, for photo checks),
+   `python analyses/balcony_render.py --az0 200 --az1 60 --el0 -24 --el1 14 --res 0.05 --meta out/balcony_render.json`
+   then `python analyses/balcony_video.py --video <pan.mp4> --out products/balcony/<date>` (measures the balcony's
+   clear sector from a panning phone video; `--e/--n/--h` on the render do the same for any other viewpoint).
 3. Write decisions back to the registry in the Project.
 4. Rebuild the planning map (needs building_check output): `python analyses/render_map.py --registry out/nodes.geojson` then
    `python analyses/build_map_page.py`, and republish `out/map/` to the existing map artifact

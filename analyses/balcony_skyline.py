@@ -200,7 +200,7 @@ def main(argv=None):
     ax.set_ylim(lo, hi)
     ax.set_ylabel("elevation angle (deg)")
     ax.set_title(f"Predicted view from the balcony antenna ({h0:.0f} mPD, 13/F Block B): skyline coloured terrain grey, trees green, "
-                 f"buildings blue; dotted purple = assumed clear-sector edges; red = relay sites (filled visible, hollow hidden)",
+                 f"buildings blue; dotted purple = clear-sector edges (registry); red = relay sites (filled visible, hollow hidden)",
                  fontsize=9)
     ax.legend(loc="upper left", fontsize=8, frameon=False)
     for sp in ("top", "right"):
